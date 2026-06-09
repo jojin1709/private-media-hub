@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Private Media Hub - Documentation</title>
+  <meta name="description" content="Private Media Hub is a self-hosted LAN media streaming server developed by JOJIN JOHN.">
+  <meta name="author" content="JOJIN JOHN">
+  <meta property="og:title" content="Private Media Hub">
+  <meta property="og:description" content="Self-hosted LAN media streaming with admin tools, profiles, metadata, and IP blocking.">
+  <meta property="og:image" content="assets/hero-preview.png">
+  <link rel="icon" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Private Media Hub home">
+      <img src="assets/app-icon.png" alt="">
+      <span>Private Media Hub</span>
+    </a>
+    <nav class="nav-links" aria-label="Documentation navigation">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#setup">Setup</a>
+      <a href="#developer">Developer</a>
+      <a class="nav-button" href="https://github.com/jojin1709/private-media-hub">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <img class="hero-image" src="assets/hero-preview.png" alt="Private Media Hub interface preview">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <p class="eyebrow">Self-hosted LAN streaming server</p>
+        <h1>Private Media Hub</h1>
+        <p class="hero-copy">Run your own local server.<br>Upload media and posters.<br>Manage profiles, logs, and blocks.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="https://github.com/jojin1709/private-media-hub/archive/refs/heads/main.zip">Download ZIP</a>
+          <a class="button secondary" href="#setup">Setup Guide</a>
+        </div>
+        <p class="credit">Developed by <a href="https://www.linkedin.com/in/jojin-john/">JOJIN JOHN</a></p>
+      </div>
+    </section>
+
+    <section class="intro section-band">
+      <div class="container two-column">
+        <div>
+          <p class="section-kicker">What it does</p>
+          <h2>Your private streaming app for home Wi-Fi.</h2>
+        </div>
+        <p>Private Media Hub is built for people who want to stream their own local video library to phones, laptops, tablets, and TV browsers on the same network. It uses Node.js, Express, EJS, and SQLite, so setup stays simple and the media stays on your machine.</p>
+      </div>
+    </section>
+
+    <section id="features" class="container section">
+      <div class="section-heading">
+        <p class="section-kicker">Core features</p>
+        <h2>Everything needed for a private media server.</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-icon red"></span>
+          <h3>LAN media streaming</h3>
+          <p>Stream local video files from one host computer to browsers on the same Wi-Fi or local network.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon green"></span>
+          <h3>Admin file manager</h3>
+          <p>Upload videos, manage local files, attach posters, add subtitles, and organize media categories.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon gold"></span>
+          <h3>Profiles and watch history</h3>
+          <p>Let viewers create browser profiles and resume videos with continue-watching progress.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon blue"></span>
+          <h3>Metadata tools</h3>
+          <p>Add titles, posters, categories, and optional external metadata from supported API providers.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon violet"></span>
+          <h3>Traffic dashboard</h3>
+          <p>Track access logs, user agents, request paths, audit activity, and server health from the admin area.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon orange"></span>
+          <h3>IP blocking</h3>
+          <p>Block unwanted clients directly in Express before they reach the media pages.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="screenshots" class="section-band">
+      <div class="container section">
+        <div class="section-heading">
+          <p class="section-kicker">How it looks</p>
+          <h2>Preview screens for the main workflow.</h2>
+        </div>
+        <div class="screenshot-grid">
+          <figure>
+            <img src="assets/home-preview.png" alt="Private Media Hub home library preview">
+            <figcaption>Home library with profiles, continue watching, and category rows.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/admin-preview.png" alt="Private Media Hub admin dashboard preview">
+            <figcaption>Admin dashboard for uploads, posters, subtitles, profiles, and file status.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/player-preview.png" alt="Private Media Hub player preview">
+            <figcaption>Custom video player with progress, resume support, subtitles, and controls.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/network-preview.png" alt="Private Media Hub LAN network preview">
+            <figcaption>Run the server once and open it from other devices on the same Wi-Fi.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" class="container section">
+      <div class="section-heading">
+        <p class="section-kicker">Download and setup</p>
+        <h2>Start the server in a few commands.</h2>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span>1</span>
+          <div>
+            <h3>Download the project</h3>
+            <pre><code>git clone https://github.com/jojin1709/private-media-hub.git
+cd private-media-hub</code></pre>
+          </div>
+        </article>
+        <article class="step">
+          <span>2</span>
+          <div>
+            <h3>Install dependencies</h3>
+            <pre><code>npm install</code></pre>
+          </div>
+        </article>
+        <article class="step">
+          <span>3</span>
+          <div>
+            <h3>Create your environment file</h3>
+            <pre><code>copy .env.example .env</code></pre>
+            <p>On macOS or Linux, use <code>cp .env.example .env</code>.</p>
+          </div>
+        </article>
+        <article class="step">
+          <span>4</span>
+          <div>
+            <h3>Set your admin login</h3>
+            <pre><code>SESSION_SECRET=use-a-long-random-secret
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=choose-a-strong-password</code></pre>
+          </div>
+        </article>
+        <article class="step">
+          <span>5</span>
+          <div>
+            <h3>Run and open</h3>
+            <pre><code>npm start</code></pre>
+            <p>Open <code>http://localhost:3000</code>. Admin login is at <code>http://localhost:3000/login</code>.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-band">
+      <div class="container detail-grid">
+        <div>
+          <p class="section-kicker">Tech stack</p>
+          <h2>Simple Node.js app architecture.</h2>
+          <ul class="plain-list">
+            <li>Backend: Node.js and Express</li>
+            <li>Views: EJS templates</li>
+            <li>Database: SQLite</li>
+            <li>Uploads: Multer and local storage</li>
+            <li>Sessions: express-session</li>
+            <li>Deployment: PM2 optional</li>
+          </ul>
+        </div>
+        <div>
+          <p class="section-kicker">Important notes</p>
+          <h2>Keep private data local.</h2>
+          <ul class="plain-list">
+            <li>The GitHub repo does not include your `.env` file.</li>
+            <li>The SQLite database is created locally on first run.</li>
+            <li>Uploaded videos, posters, subtitles, and logs stay out of Git.</li>
+            <li>For other devices, use <code>http://YOUR-PC-IP:3000</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="developer" class="container section developer">
+      <img src="assets/app-icon.png" alt="">
+      <div>
+        <p class="section-kicker">Developer</p>
+        <h2>Developed by JOJIN JOHN</h2>
+        <p>Private Media Hub was created by JOJIN JOHN as a self-hosted local media streaming project with admin tools, network access controls, and a clean home-theater workflow.</p>
+        <div class="developer-actions">
+          <a class="button primary" href="https://www.linkedin.com/in/jojin-john/">LinkedIn</a>
+          <a class="button secondary" href="https://github.com/jojin1709/private-media-hub">GitHub Repository</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Private Media Hub. Developed by <a href="https://www.linkedin.com/in/jojin-john/">JOJIN JOHN</a>.</p>
+  </footer>
+</body>
+</html>

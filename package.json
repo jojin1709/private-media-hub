@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "description": "Self-hosted LAN media streaming server with an admin dashboard.",
   "main": "server.js",
+  "author": "JOJIN JOHN",
+  "homepage": "https://jojin1709.github.io/private-media-hub/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jojin1709/private-media-hub.git"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
