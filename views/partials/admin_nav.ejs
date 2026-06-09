@@ -1,0 +1,44 @@
+<% 
+const navItems = [
+    { label: 'Stats', path: '/admin/dashboard', icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
+    { label: 'Files', path: '/admin/files', icon: 'M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9l-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z' },
+    { label: 'Security', path: '/admin', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
+    { label: 'Adult', path: '/admin/restricted', icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636' },
+    { label: 'AdBlock', path: '/admin/adblock', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' }
+];
+%>
+
+<!-- Desktop Sidebar -->
+<aside class="hidden lg:flex flex-col w-64 fixed left-0 top-0 bottom-0 bg-darker/80 backdrop-blur-xl border-r border-gray-800 z-40 p-6">
+    <div class="mb-10 px-2">
+        <h1 class="text-2xl font-black text-white tracking-tighter flex items-center gap-3">
+            <span class="text-primary">JOJIN</span> <span class="text-xs bg-primary/20 text-primary px-2 py-1 rounded">ADMIN</span>
+        </h1>
+    </div>
+    
+    <nav class="flex-1 space-y-2">
+        <% navItems.forEach(item => { %>
+            <a href="<%= item.path %>" class="flex items-center gap-4 px-4 py-3 rounded-xl transition-all font-bold tracking-tight <%= path === item.path ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-gray-400 hover:bg-white/5 hover:text-white' %>">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= item.icon %>"></path></svg>
+                <span><%= item.label %></span>
+            </a>
+        <% }) %>
+    </nav>
+
+    <div class="pt-6 border-t border-gray-800 mt-auto">
+        <a href="/" class="flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-white transition-colors font-bold text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Back to Client
+        </a>
+    </div>
+</aside>
+
+<!-- Mobile/Android Tab Bar (Bottom) -->
+<nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-darker/90 backdrop-blur-2xl border-t border-gray-800 z-50 flex justify-around px-2 py-3 pb-safe shadow-[0_-10px_50px_rgba(0,0,0,0.5)]">
+    <% navItems.forEach(item => { %>
+        <a href="<%= item.path %>" class="flex flex-col items-center gap-1 px-3 py-1 rounded-xl transition-all <%= path === item.path ? 'text-primary' : 'text-gray-500' %>">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= item.icon %>"></path></svg>
+            <span class="text-[10px] font-black uppercase tracking-tighter"><%= item.label %></span>
+        </a>
+    <% }) %>
+</nav>

@@ -1,0 +1,73 @@
+<%- include('partials/header', { title: 'Ad-Blocker Manager', path: '/admin/adblock' }) %>
+
+<div class="flex">
+    <%- include('partials/admin_nav', { path: '/admin/adblock' }) %>
+
+    <main class="flex-1 lg:ml-64 p-4 md:p-10 pb-24 lg:pb-10 space-y-10 max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="space-y-1">
+                <h2 class="text-3xl font-black text-white tracking-tighter uppercase italic">Ad-Blocker Pro</h2>
+                <p class="text-gray-500 font-medium tracking-tight">Active network protection and DNS filtering</p>
+            </div>
+            
+            <div class="flex gap-3">
+                <form action="/admin/adblock/start" method="POST">
+                    <button type="submit" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-green-600/20 transition-all">Enable</button>
+                </form>
+                <form action="/admin/adblock/stop" method="POST">
+                    <button type="submit" class="px-6 py-3 bg-gray-900 hover:bg-red-600 text-gray-500 hover:text-white rounded-xl border border-gray-800 transition-all font-black text-xs uppercase tracking-widest">Disable</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 🛡️ Status Card -->
+        <div class="bg-card rounded-[2.5rem] border border-gray-800 p-8 md:p-12 shadow-2xl relative overflow-hidden group">
+            <div class="absolute -right-20 -top-20 w-64 h-64 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-all"></div>
+            
+            <div class="flex flex-col md:flex-row items-center gap-10">
+                <div class="relative">
+                    <div class="w-32 h-32 rounded-full border-4 <%= stats && stats.running ? 'border-green-500/30' : 'border-gray-800' %> flex items-center justify-center">
+                        <div class="w-24 h-24 rounded-full border-4 <%= stats && stats.running ? 'border-green-500 shadow-[0_0_30px_rgba(34,197,94,0.3)]' : 'border-gray-700' %> flex items-center justify-center bg-darker transition-all">
+                            <svg class="w-10 h-10 <%= stats && stats.running ? 'text-green-500' : 'text-gray-700' %>" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                    </div>
+                    <% if (stats && stats.running) { %>
+                        <div class="absolute -bottom-2 translate-x-1/2 right-1/2 px-4 py-1 bg-green-500 text-white text-[10px] font-black rounded-full shadow-xl uppercase tracking-widest">ACTIVE</div>
+                    <% } else { %>
+                        <div class="absolute -bottom-2 translate-x-1/2 right-1/2 px-4 py-1 bg-gray-800 text-white text-[10px] font-black rounded-full shadow-xl uppercase tracking-widest opacity-50">OFFLINE</div>
+                    <% } %>
+                </div>
+
+                <div class="flex-1 text-center md:text-left space-y-4">
+                    <h3 class="text-2xl font-black text-white uppercase tracking-tighter">Core Defense Core</h3>
+                    <p class="text-gray-400 font-medium leading-relaxed">
+                        AdGuard Home is currently protecting your network by blocking tracking scripts and malicious domains in real-time.
+                    </p>
+                    <div class="inline-flex items-center gap-3 px-4 py-2 bg-white/5 rounded-2xl border border-gray-800">
+                        <span class="w-2 h-2 rounded-full bg-primary mb-0.5"></span>
+                        <code class="text-xs text-primary font-bold">Proxy: http://<%= serverIp %>:3001</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Stats Grid -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-card p-6 rounded-3xl border border-gray-800 text-center">
+                <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">DNS Queries</p>
+                <h4 class="text-xl font-black text-white"><%= stats && stats.dns_queries ? stats.dns_queries : '---' %></h4>
+            </div>
+            <div class="bg-card p-6 rounded-3xl border border-gray-800 text-center">
+                <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">Blocked Hits</p>
+                <h4 class="text-xl font-black text-green-500"><%= stats && stats.blocked_filtering ? stats.blocked_filtering : '---' %></h4>
+            </div>
+        </div>
+
+        <div class="pt-6 border-t border-gray-800 text-center">
+            <a href="http://<%= serverIp %>:3001" target="_blank" class="text-[10px] font-black text-primary uppercase tracking-[0.2em] hover:underline">Advanced System Configuration &rarr;</a>
+        </div>
+    </main>
+</div>
+
+<%- include('partials/footer') %>

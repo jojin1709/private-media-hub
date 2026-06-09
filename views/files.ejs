@@ -1,0 +1,426 @@
+<%- include('partials/header', { title: 'Movie Catalog', path: '/files' }) %>
+
+<div class="space-y-10 animate-[fadeIn_0.5s_ease-out]">
+    <!-- Search & Filter Header -->
+    <div class="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
+        <!-- View Switcher -->
+        <div class="flex items-center gap-2 bg-darker/60 border border-gray-700/50 p-1.5 rounded-2xl shadow-xl backdrop-blur-md">
+            <button id="btn-view-grid" onclick="toggleView('grid')" title="Grid View" 
+                    class="p-3 rounded-xl transition-all border border-transparent hover:bg-white/10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            </button>
+            <button id="btn-view-list" onclick="toggleView('rows')" title="Row View" 
+                    class="p-3 rounded-xl transition-all border border-transparent hover:bg-white/10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 w-full max-w-xl">
+            <form action="/files" method="GET" class="flex items-center bg-darker/60 border border-gray-700/50 rounded-full p-1 shadow-xl group focus-within:border-primary/50 transition-all">
+                <div class="pl-4 text-gray-500">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <div class="flex-1 flex items-center relative">
+                    <input type="text" id="live-search" name="q" value="<%= typeof query !== 'undefined' ? query : '' %>" 
+                           placeholder="Search your library..." 
+                           class="flex-1 bg-transparent border-none py-3 px-4 text-white placeholder-gray-500 focus:outline-none focus:ring-0 text-sm font-medium" autocomplete="off">
+                    
+                    <!-- Suggestions Dropdown -->
+                    <div id="search-suggestions" class="absolute left-0 right-0 top-full mt-2 bg-card/95 backdrop-blur-xl border border-gray-700/50 rounded-2xl shadow-2xl z-[100] hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div id="suggestions-list" class="p-2 space-y-1"></div>
+                    </div>
+                </div>
+                <button type="submit" 
+                        class="bg-primary hover:bg-red-700 text-white font-black px-8 py-3 rounded-full transition-all flex items-center gap-2 min-w-[120px]">
+                    <span>FIND</span>
+                </button>
+            </form>
+        </div>
+        
+        <button onclick="document.getElementById('upload-modal').classList.remove('hidden')" 
+                class="flex items-center gap-2 px-6 py-3.5 bg-card hover:bg-gray-800 text-white border border-gray-700 rounded-xl font-bold text-sm transition-all shadow-xl hover:scale-105">
+            <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            Add Movie
+        </button>
+    </div>
+
+    <!-- [CONTENT WRAPPER FOR LAYOUT STATES] -->
+    <div id="content-wrapper">
+        <div id="discovery-sections" class="space-y-12">
+            
+            <!-- 🚀 Global Smart Search RESULTS (PRIORITIZED TOP) -->
+            <% if (typeof query !== 'undefined' && query) { %>
+            <div id="search-results-section" class="category-section animate-[fadeIn_0.5s_ease-out]">
+                <h2 class="text-xl md:text-2xl font-black text-white mb-8 border-l-4 border-primary pl-4 tracking-tighter flex items-center justify-between bg-primary/5 py-4 pr-4 rounded-r-2xl">
+                    <div class="flex items-center gap-3">
+                        <span class="text-primary text-3xl">🔍</span> Search results for "<%= query %>"
+                    </div>
+                    <span class="text-[10px] font-black text-primary bg-primary/10 px-4 py-1.5 rounded-full border border-primary/20 uppercase tracking-widest animate-pulse">Live Link Sync</span>
+                </h2>
+                <div class="row-container scrollbar-hide mb-10">
+                    <% searchResults.forEach(movie => { 
+                        const isLocal = movie.source === 'local';
+                        const playerUrl = isLocal 
+                            ? `/watch/${encodeURIComponent(movie.name)}`
+                            : `/player?external=1&tmdb=${encodeURIComponent(movie.tmdbId)}&type=${movie.type || 'movie'}&title=${encodeURIComponent(movie.title)}`;
+                    %>
+                    <div class="flex flex-col group min-w-[150px] md:min-w-[190px]">
+                        <div class="cursor-pointer hover:scale-105 transition-all relative rounded-2xl overflow-hidden shadow-2xl border-2 <%= isLocal ? 'border-primary/50 shadow-primary/20' : 'border-gray-800' %>" onclick="window.location.href='<%= playerUrl %>'">
+                            <img src="<%= movie.poster %>" class="w-full aspect-[2/3] object-cover" onerror="this.src='https://via.placeholder.com/200x300?text=No+Poster'"/>
+                            
+                            <!-- Source Badge -->
+                            <div class="absolute top-2 left-2 flex flex-col gap-1">
+                                <span class="px-2 py-0.5 <%= isLocal ? 'bg-primary shadow-lg shadow-primary/30' : 'bg-black/70' %> text-[8px] font-black rounded text-white uppercase tracking-widest backdrop-blur-sm border border-white/10">
+                                    <%= isLocal ? 'IN LIBRARY' : 'ONLINE LINK' %>
+                                </span>
+                            </div>
+
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div class="w-14 h-14 bg-primary rounded-full flex items-center justify-center shadow-2xl transform scale-75 group-hover:scale-100 transition-all border-4 border-white/20">
+                                    <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-sm mt-4 font-bold text-white truncate px-1"><%= movie.title %></p>
+                        <span class="text-[10px] <%= isLocal ? 'text-primary' : 'text-gray-500' %> uppercase px-1 font-black tracking-widest">
+                            <%= isLocal ? 'Stream Local' : (movie.type || 'Movie Link') %>
+                        </span>
+                    </div>
+                    <% }) %>
+                </div>
+                <div class="h-px w-full bg-gradient-to-r from-transparent via-primary/30 to-transparent mb-12"></div>
+            </div>
+            <% } %>
+
+            <div id="discovery-rows" class="<%= (typeof query !== 'undefined' && query) ? 'opacity-40 grayscale-[0.5]' : '' %> space-y-12">     <!-- 🔥 Trending Now -->
+            <% if (typeof trending !== 'undefined' && trending && trending.length) { %>
+            <div class="category-section">
+                <h2 class="text-xl md:text-2xl font-bold text-white mb-6 border-l-4 border-orange-500 pl-3 tracking-wide flex items-center gap-2">
+                    <span class="text-orange-500">🔥</span> Trending Online
+                </h2>
+                <div class="row-container scrollbar-hide">
+                    <% trending.forEach(movie => { 
+                    const playerUrl = movie.tmdbId ? `/player?external=1&tmdb=${encodeURIComponent(movie.tmdbId)}&type=${movie.type || 'movie'}&title=${encodeURIComponent(movie.title)}` : '#';
+                    %>
+                    <div class="flex flex-col group transition-transform">
+                        <div class="cursor-pointer hover:scale-105 transition-transform relative rounded-xl overflow-hidden shadow-2xl border border-gray-800" onclick="window.location.href='<%= playerUrl %>'">
+                            <img src="<%= movie.poster %>" class="w-full aspect-[2/3] object-cover" />
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-lg">
+                                    <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-sm mt-3 font-bold text-white truncate px-1"><%= movie.title %></p>
+                    </div>
+                    <% }) %>
+                </div>
+            </div>
+            <% } %>
+
+            <!-- 🎬 HBO Max Hits -->
+            <% if (typeof hboMovies !== 'undefined' && hboMovies && hboMovies.length) { %>
+            <div class="category-section">
+                <h2 class="text-xl md:text-2xl font-bold text-white mb-6 border-l-4 border-purple-500 pl-3 tracking-wide flex items-center gap-2">
+                    <span class="text-purple-500">🎬</span> HBO Max Hits
+                </h2>
+                <div class="row-container scrollbar-hide">
+                    <% hboMovies.forEach(movie => { 
+                    const playerUrl = movie.tmdbId ? `/player?external=1&tmdb=${encodeURIComponent(movie.tmdbId)}&type=${movie.type || 'movie'}&title=${encodeURIComponent(movie.title)}` : '#';
+                    %>
+                    <div class="flex flex-col group">
+                        <div class="cursor-pointer hover:scale-105 transition-transform relative rounded-xl overflow-hidden shadow-2xl border border-gray-800" onclick="window.location.href='<%= playerUrl %>'">
+                            <img src="<%= movie.poster %>" class="w-full aspect-[2/3] object-cover" />
+                            <div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="px-3 py-1 bg-black/60 rounded-full text-[10px] font-black uppercase text-white">Watch Now</span>
+                            </div>
+                        </div>
+                        <p class="text-sm mt-3 font-bold text-white truncate px-1"><%= movie.title %></p>
+                    </div>
+                    <% }) %>
+                </div>
+            </div>
+            <% } %>
+
+            <!-- 🌐 OTT Global Highlights -->
+            <% if (typeof ottMovies !== 'undefined' && ottMovies && ottMovies.length) { %>
+            <div class="category-section">
+                <h2 class="text-xl md:text-2xl font-bold text-white mb-6 border-l-4 border-primary pl-3 tracking-wide flex items-center gap-3">
+                    <span class="text-primary text-2xl">🌐</span> OTT Global Highlights
+                </h2>
+                <div class="row-container scrollbar-hide">
+                    <% ottMovies.forEach(movie => { 
+                    const playerUrl = movie.tmdbId ? `/player?external=1&tmdb=${encodeURIComponent(movie.tmdbId)}&type=${movie.type || 'movie'}&title=${encodeURIComponent(movie.title)}` : '#';
+                    %>
+                    <div class="flex flex-col group transition-transform">
+                        <div class="cursor-pointer hover:scale-105 transition-all relative rounded-xl overflow-hidden shadow-2xl border border-gray-800" onclick="window.location.href='<%= playerUrl %>'">
+                            <img src="<%= movie.poster %>" class="w-full aspect-[2/3] object-cover" onerror="this.src='https://via.placeholder.com/200x300?text=OTT'"/>
+                        </div>
+                        <p class="text-sm mt-3 font-bold text-white truncate px-1"><%= movie.title %></p>
+                        <span class="text-[10px] text-primary font-bold px-1">Global Streaming</span>
+                    </div>
+                    <% }) %>
+                </div>
+            </div>
+            <% } %>
+
+            <!-- 🍿 Netflix Originals -->
+            <% if (typeof netflixMovies !== 'undefined' && netflixMovies && netflixMovies.length) { %>
+            <div class="category-section">
+                <h2 class="text-xl md:text-2xl font-bold text-white mb-6 border-l-4 border-red-600 pl-3 tracking-wide flex items-center gap-3">
+                    <span class="text-red-600 text-2xl">🍿</span> Netflix Premium
+                </h2>
+                <div class="row-container scrollbar-hide">
+                    <% netflixMovies.forEach(movie => { 
+                    const playerUrl = movie.tmdbId ? `/player?external=1&tmdb=${encodeURIComponent(movie.tmdbId)}&type=${movie.type || 'movie'}&title=${encodeURIComponent(movie.title)}` : '#';
+                    %>
+                    <div class="flex flex-col group transition-transform">
+                        <div class="cursor-pointer hover:scale-105 transition-all relative rounded-xl overflow-hidden shadow-2xl border border-red-900/40" onclick="window.location.href='<%= playerUrl %>'">
+                            <img src="<%= movie.poster %>" class="w-full aspect-[2/3] object-cover" onerror="this.src='https://via.placeholder.com/200x300?text=Netflix'"/>
+                            <div class="absolute top-2 left-2">
+                                <span class="px-2 py-0.5 bg-red-600 text-[8px] font-black rounded text-white shadow-lg uppercase">NETFLIX</span>
+                            </div>
+                        </div>
+                        <p class="text-sm mt-3 font-bold text-white truncate px-1"><%= movie.title %></p>
+                    </div>
+                    <% }) %>
+                </div>
+            </div>
+            <% } %>
+
+            <!-- 🌟 Streaming Hits Row -->
+            <% if (typeof streamingMovies !== 'undefined' && streamingMovies && streamingMovies.length) { %>
+            <div class="category-section">
+                <h2 class="text-xl md:text-2xl font-bold text-white mb-6 border-l-4 border-yellow-500 pl-3 tracking-wide flex items-center gap-3">
+                    <span class="text-yellow-500 text-2xl">🌟</span> Streaming Hits
+                </h2>
+                <div class="row-container scrollbar-hide">
+                    <% streamingMovies.forEach(movie => { 
+                    const playerUrl = movie.streamingUrl || (movie.tmdbId ? `/player?external=1&tmdb=${encodeURIComponent(movie.tmdbId)}&type=${movie.type || 'movie'}&title=${encodeURIComponent(movie.title)}` : '#');
+                    const target = movie.streamingUrl ? '_blank' : '_self';
+                    %>
+                    <div class="flex flex-col group transition-transform">
+                        <div class="cursor-pointer hover:scale-105 transition-all relative rounded-xl overflow-hidden shadow-2xl border border-yellow-800/20" onclick="window.open('<%= playerUrl %>', '<%= target %>')">
+                            <img src="<%= movie.poster %>" class="w-full aspect-[2/3] object-cover" onerror="this.src='https://via.placeholder.com/200x300?text=Streaming'"/>
+                            <div class="absolute top-2 left-2 flex flex-col gap-1">
+                                <span class="px-2 py-0.5 bg-yellow-600/90 text-[8px] font-black rounded text-white shadow-lg backdrop-blur-sm uppercase"><%= movie.service || 'HIT' %></span>
+                                <% if (movie.expiring) { %>
+                                    <span class="px-2 py-0.5 bg-red-600/90 text-[8px] font-black rounded text-white shadow-lg backdrop-blur-sm uppercase animate-pulse">Leaving Soon</span>
+                                <% } %>
+                            </div>
+                            <% if (movie.streamingUrl) { %>
+                                <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-sm border border-white/20 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                </div>
+                            <% } %>
+                        </div>
+                        <p class="text-sm mt-3 font-bold text-white truncate px-1"><%= movie.title %></p>
+                    </div>
+                    <% }) %>
+                </div>
+            </div>
+            <% } %>
+
+            <!-- 📂 Local Movies Grid -->
+            <div class="category-section">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-xl md:text-2xl font-bold text-white border-l-4 border-primary pl-3 tracking-wide">
+                        📂 My Library Content
+                    </h2>
+                    <!-- Local Category Filter -->
+                    <div class="flex gap-2 overflow-x-auto scrollbar-hide">
+                        <% const cats = ['All', 'Action', 'Comedy', 'Horror', 'Sci-Fi', 'Drama', 'Thriller', 'Uncategorized']; %>
+                        <% cats.forEach(cat => { %>
+                            <a href="/files?category=<%= encodeURIComponent(cat) %>" 
+                               class="whitespace-nowrap px-4 py-1.5 rounded-full border text-xs font-bold transition-all <%= typeof currentCategory !== 'undefined' && currentCategory === cat ? 'bg-primary border-primary text-white' : 'bg-card border-gray-700 text-gray-400 hover:text-white' %>">
+                                <%= cat %>
+                            </a>
+                        <% }); %>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+                <% if (typeof files !== 'undefined' && files.length > 0) { %>
+                    <% files.forEach(function(file) { %>
+                        <div class="flex flex-col group animate-[fadeIn_0.3s_ease-out] movie-card" data-title="<%= file.title.toLowerCase() %>">
+                            <div class="cursor-pointer hover:scale-105 transition-all relative rounded-xl overflow-hidden shadow-2xl border border-gray-800 group-hover:border-primary/50" 
+                                 onclick="window.location.href='/player?filename=<%= encodeURIComponent(file.name) %>'">
+                                <img src="<%= file.poster %>" class="w-full aspect-[2/3] object-cover transition-transform duration-700 group-hover:scale-110" onerror="this.src='https://via.placeholder.com/150x225?text=<%= encodeURIComponent(file.title) %>'"/>
+                                
+                                <!-- Play Overlay -->
+                                <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
+                                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div class="w-14 h-14 bg-primary text-white rounded-full flex items-center justify-center transform scale-75 group-hover:scale-100 transition-transform">
+                                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-2 right-2 flex gap-1">
+                                    <a href="/files/download/<%= encodeURIComponent(file.name) %>" 
+                                       onclick="event.stopPropagation()"
+                                       class="p-2 bg-black/60 hover:bg-primary rounded-lg text-white transition-colors" title="Download">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="mt-3 px-1">
+                                <h3 class="text-sm font-bold text-white truncate" title="<%= file.title %>"><%= file.title %></h3>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest"><%= file.formattedSize %></span>
+                                    <span class="w-1 h-1 bg-gray-700 rounded-full"></span>
+                                    <span class="text-[10px] font-bold text-primary uppercase">Local</span>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-span-full py-20 text-center bg-card rounded-2xl border-2 border-dashed border-gray-800">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+                        <p class="text-gray-500 font-bold">No movies found in this collection.</p>
+                        <button onclick="document.getElementById('upload-modal').classList.remove('hidden')" class="mt-4 text-primary font-black uppercase text-xs hover:underline">Click here to upload</button>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Modal (Refined) -->
+<div id="upload-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-md" onclick="document.getElementById('upload-modal').classList.add('hidden')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-lg p-8 bg-card border border-gray-800 rounded-3xl shadow-2xl">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-2xl font-black text-white italic tracking-tighter">UPLOAD <span class="text-primary">MOVIE</span></h3>
+            <button onclick="document.getElementById('upload-modal').classList.add('hidden')" class="text-gray-500 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <form action="/files/upload" method="POST" enctype="multipart/form-data" id="upload-form" class="space-y-6">
+            <div class="border-2 border-dashed border-gray-700/50 rounded-2xl p-12 text-center hover:border-primary transition-all cursor-pointer relative group" id="drop-zone">
+                <input type="file" name="file" id="file-input" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="updateFileName(this)">
+                <div class="bg-gray-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                    <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                </div>
+                <p class="text-sm font-bold text-gray-300">Drop your video file here</p>
+                <p class="text-[10px] text-gray-500 mt-2 uppercase tracking-widest" id="file-name-display">Supports MP4, MKV, AVI (Max 10GB)</p>
+            </div>
+            
+            <div id="upload-progress-container" class="hidden space-y-3">
+                <div class="flex justify-between items-center text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                    <span id="upload-progress-text">Transmitting...</span>
+                    <span id="upload-progress-percent" class="text-primary">0%</span>
+                </div>
+                <div class="w-full bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                    <div id="upload-progress-bar" class="bg-primary h-full transition-all duration-300 shadow-[0_0_10px_rgba(229,9,20,0.5)]" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-4">
+                <button type="button" onclick="document.getElementById('upload-modal').classList.add('hidden')" class="px-6 py-2.5 text-xs font-black uppercase text-gray-500 hover:text-white transition-colors">Cancel</button>
+                <button type="submit" id="upload-submit-btn" class="px-8 py-2.5 bg-primary hover:bg-red-700 text-white rounded-xl text-xs font-black uppercase shadow-lg shadow-primary/30 transition-all active:scale-95">Start Upload</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updateFileName(input) {
+        if(input.files && input.files[0]) {
+            document.getElementById('file-name-display').textContent = 'READY TO UPLOAD: ' + input.files[0].name;
+            document.getElementById('file-name-display').classList.add('text-primary');
+        }
+    }
+    document.getElementById('upload-form').onsubmit = function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const xhr = new XMLHttpRequest();
+        
+        const container = document.getElementById('upload-progress-container');
+        const bar = document.getElementById('upload-progress-bar');
+        const percentText = document.getElementById('upload-progress-percent');
+        const submitBtn = document.getElementById('upload-submit-btn');
+        
+        container.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        
+        xhr.upload.onprogress = function(event) {
+            if (event.lengthComputable) {
+                const percent = Math.round((event.loaded / event.total) * 100);
+                bar.style.width = percent + '%';
+                percentText.textContent = percent + '%';
+            }
+        };
+        
+        xhr.onload = function() {
+            if (xhr.status === 200 || xhr.status === 302) {
+                window.location.href = '/files';
+            } else {
+                alert('Upload failed. Check file size or format.');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        };
+        
+        xhr.open('POST', form.action, true);
+        xhr.send(formData);
+    };
+</script>
+
+    <script>
+        // Suggestion Logic for Catalog
+        let suggestionTimeout;
+        const searchInput = document.getElementById('live-search');
+        const suggestBox = document.getElementById('search-suggestions');
+        const suggestList = document.getElementById('suggestions-list');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) {
+                const term = e.target.value.trim();
+                clearTimeout(suggestionTimeout);
+                
+                if (term.length < 2) {
+                    suggestBox.classList.add('hidden');
+                    return;
+                }
+
+                suggestionTimeout = setTimeout(async () => {
+                    try {
+                        const res = await fetch(`/api/search/suggestions?q=${encodeURIComponent(term)}`);
+                        const suggestions = await res.json();
+                        
+                        if (suggestions.length > 0) {
+                            suggestList.innerHTML = suggestions.map(s => `
+                                <div onclick="applySuggestion('${s.title.replace(/'/g, "\\'")}')" class="flex items-center justify-between p-3 hover:bg-white/10 rounded-xl cursor-pointer transition-colors group">
+                                    <span class="text-sm font-bold text-gray-200 group-hover:text-white">${s.title}</span>
+                                    <span class="text-[8px] font-black uppercase px-2 py-0.5 rounded border border-gray-700 text-gray-500 group-hover:border-primary group-hover:text-primary transition-colors">${s.source}</span>
+                                </div>
+                            `).join('');
+                            suggestBox.classList.remove('hidden');
+                        } else {
+                            suggestBox.classList.add('hidden');
+                        }
+                    } catch(e) { suggestBox.classList.add('hidden'); }
+                }, 300);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!searchInput.contains(e.target) && !suggestBox.contains(e.target)) {
+                    suggestBox.classList.add('hidden');
+                }
+            });
+        }
+
+        function applySuggestion(title) {
+            searchInput.value = title;
+            suggestBox.classList.add('hidden');
+            searchInput.closest('form').submit();
+        }
+
+        function clearSearch() {
+            window.location.href = '/files';
+        }
+    </script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,79 @@
+<%- include('partials/header', { title: 'Fire TV Setup', path: '/firetv' }) %>
+
+<div class="max-w-4xl mx-auto space-y-12 pb-20 animate-[fadeIn_0.5s_ease-out]">
+    <!-- Hero Header -->
+    <div class="text-center space-y-4">
+        <h1 class="text-4xl md:text-6xl font-black text-white tracking-tighter">
+            Watch <span class="text-primary">Jojin Stream</span> on Fire TV
+        </h1>
+        <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+            Experience your personal movie collection on the big screen with full remote control support.
+        </p>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid md:grid-cols-2 gap-8">
+        <!-- Step 1: Connectivity -->
+        <div class="bg-card border border-gray-800 rounded-3xl p-8 space-y-6 shadow-xl">
+            <div class="w-12 h-12 bg-primary/20 text-primary rounded-2xl flex items-center justify-center font-bold text-2xl">1</div>
+            <h2 class="text-2xl font-bold text-white">Connect via Browser</h2>
+            <p class="text-gray-400">The easiest way to watch is using the built-in <b>Silk Browser</b> on your Fire Stick.</p>
+            
+            <div class="bg-darker rounded-2xl p-6 border border-gray-700/50 space-y-4">
+                <p class="text-sm font-semibold text-gray-500 uppercase tracking-widest">Your Private Server URL</p>
+                <code id="server-url" class="block text-xl md:text-2xl font-mono text-primary break-all">http://192.168.18.39:3000</code>
+                <p class="text-xs text-gray-500">Note: Both your computer and Fire Stick must be on the same Wi-Fi.</p>
+            </div>
+        </div>
+
+        <!-- Step 2: The Shortcut -->
+        <div class="bg-card border border-gray-800 rounded-3xl p-8 space-y-6 shadow-xl">
+            <div class="w-12 h-12 bg-blue-500/20 text-blue-500 rounded-2xl flex items-center justify-center font-bold text-2xl">2</div>
+            <h2 class="text-2xl font-bold text-white">Direct Installation</h2>
+            <p class="text-gray-400">Open the <b>Downloader</b> app or <b>Silk Browser</b> on your Fire TV.</p>
+            
+            <ul class="space-y-3 text-gray-300">
+                <li class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-green-500 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <span>Enter <b>192.168.18.39:3000</b> in the URL bar.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-green-500 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <span>Click the <b>Pin to Home</b> icon in Silk Browser.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-green-500 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <span>Jojin Stream will now appear on your Home Screen!</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Troubleshooting -->
+    <div class="bg-card border border-gray-800 rounded-3xl p-8 shadow-xl">
+        <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+            <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            Remote Control Tips
+        </h3>
+        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <div class="space-y-2">
+                <p class="font-bold text-gray-200">D-PAD Arrows</p>
+                <p class="text-sm text-gray-500">Use up/down/left/right to move through movies.</p>
+            </div>
+            <div class="space-y-2">
+                <p class="font-bold text-gray-200">Center Button (OK)</p>
+                <p class="text-sm text-gray-500">Select a movie or play button.</p>
+            </div>
+            <div class="space-y-2">
+                <p class="font-bold text-gray-200">Back Button</p>
+                <p class="text-sm text-gray-500">Return to the movie grid while watching.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Server IP is now fixed for the user's environment
+</script>
+
+<%- include('partials/footer') %>

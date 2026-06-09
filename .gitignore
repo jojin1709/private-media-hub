@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data generated on each server
+database.sqlite
+database.sqlite-*
+storage/
+logs/
+*.log
+
+# Local media and backups
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.zip
+*.7z
+*.rar
+
+# Local AdGuard Home binary/config data
+bin/
+AdGuardHome-master/
+
+# Unused local scaffold and scratch scripts
+frontend/
+check_*.js
+clean_server.js
+deploy*.js
+final_*.js
+fix_*.js
+import.js
+reset_admin.js
+test*.js
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

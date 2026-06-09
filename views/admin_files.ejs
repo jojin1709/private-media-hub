@@ -1,0 +1,239 @@
+<%- include('partials/header', { title: 'Admin File Manager', path: '/admin/files' }) %>
+
+<div class="flex">
+    <%- include('partials/admin_nav', { path: '/admin/files' }) %>
+
+    <main class="flex-1 lg:ml-64 p-4 md:p-10 pb-24 lg:pb-10 space-y-8 max-w-7xl mx-auto">
+        
+        <!-- Header & Search -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="space-y-1">
+                <h2 class="text-3xl font-black text-white tracking-tighter uppercase italic">Media Library</h2>
+                <p class="text-gray-500 font-medium tracking-tight">Managing <%= files.length %> items in local storage</p>
+            </div>
+            
+            <div class="flex w-full md:w-auto gap-3">
+                <div class="flex-1 relative">
+                    <input type="text" id="admin-file-search" value="<%= query %>" placeholder="Find file..." class="w-full bg-darker border border-gray-800 rounded-xl px-10 py-3 text-sm text-white focus:border-primary transition-all outline-none">
+                    <svg class="w-4 h-4 text-gray-600 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <button onclick="document.getElementById('upload-modal').classList.remove('hidden')" class="px-6 py-3 bg-primary hover:bg-red-700 text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-all shadow-lg shadow-primary/20 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+                    <span>Upload</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 📂 File Grid (Mobile & Desktop Unified) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <% if (typeof files !== 'undefined' && files.length > 0) { %>
+                <% files.forEach(function(file) { %>
+                    <div class="bg-card rounded-3xl border border-gray-800 overflow-hidden shadow-xl group hover:border-primary/50 transition-all flex flex-col">
+                        <!-- Poster Preview -->
+                        <div class="relative aspect-video bg-darker overflow-hidden">
+                            <% if (file.poster_url) { %>
+                                <img src="<%= file.poster_url %>" class="w-full h-full object-cover">
+                            <% } else { %>
+                                <div class="w-full h-full flex flex-col items-center justify-center text-gray-700">
+                                    <svg class="w-10 h-10 mb-2 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    <span class="text-[10px] font-black uppercase tracking-widest opacity-40">No Poster</span>
+                                </div>
+                            <% } %>
+                            
+                            <div class="absolute top-3 left-3 flex gap-2">
+                                <% if (file.status === 'ready') { %>
+                                    <span class="px-2 py-1 bg-green-500 text-white text-[8px] font-black rounded uppercase tracking-tighter shadow-lg">READY</span>
+                                <% } else if (file.status === 'processing') { %>
+                                    <span data-encoding-badge="<%= file.name %>" class="px-2 py-1 bg-yellow-500 text-white text-[8px] font-black rounded uppercase tracking-tighter shadow-lg animate-pulse">ENCODING</span>
+                                <% } else if (file.status === 'failed') { %>
+                                    <span class="px-2 py-1 bg-red-600 text-white text-[8px] font-black rounded uppercase tracking-tighter shadow-lg">FAILED</span>
+                                <% } %>
+                                <% if (file.is_adult) { %>
+                                    <span class="px-2 py-1 bg-black text-primary text-[8px] font-black rounded border border-primary uppercase tracking-tighter shadow-lg">18+ RESTRICTED</span>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <!-- Content Info -->
+                        <div class="p-5 space-y-3 flex-1">
+                            <h3 class="text-sm font-black text-white truncate uppercase tracking-tight" title="<%= file.title %>"><%= file.title %></h3>
+                            <div class="flex items-center justify-between text-[10px] font-bold text-gray-500 uppercase tracking-tighter">
+                                <span><%= file.formattedSize %></span>
+                                <span><%= file.category %></span>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="pt-4 grid grid-cols-2 gap-2">
+                                <button onclick="openMetadataModal(this)" 
+                                        data-filename="<%= encodeURIComponent(file.name) %>" 
+                                        data-title="<%= encodeURIComponent(file.title || '') %>" 
+                                        data-poster="<%= encodeURIComponent(file.poster_url || '') %>" 
+                                        data-category="<%= encodeURIComponent(file.category || 'Uncategorized') %>" 
+                                        data-is-adult="<%= file.is_adult %>"
+                                        class="py-2.5 bg-gray-900 hover:bg-white text-gray-400 hover:text-black rounded-xl border border-gray-800 transition-all font-black text-[10px] uppercase tracking-widest">
+                                    Edit
+                                </button>
+                                
+                                <% if (file.status === 'processing') { %>
+                                    <form action="/admin/cancel/<%= encodeURIComponent(file.name) %>" method="POST" class="inline" onsubmit="return confirm('Stop encoding?');">
+                                        <button type="submit" class="w-full py-2.5 bg-red-600/10 hover:bg-red-600 text-red-500 hover:text-white rounded-xl border border-red-600/20 transition-all font-black text-[10px] uppercase tracking-widest">Stop</button>
+                                    </form>
+                                <% } else { %>
+                                    <form action="/admin/delete/<%= encodeURIComponent(file.name) %>" method="POST" class="inline" onsubmit="return confirm('Delete permanently?');">
+                                        <button type="submit" class="w-full py-2.5 bg-gray-900 hover:bg-red-600 text-gray-400 hover:text-white rounded-xl border border-gray-800 transition-all font-black text-[10px] uppercase tracking-widest">Delete</button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="col-span-full py-20 text-center">
+                    <p class="text-gray-600 font-black uppercase tracking-[0.3em] text-sm">Library is currently empty</p>
+                </div>
+            <% } %>
+        </div>
+    </main>
+</div>
+
+<!-- Upload Modal -->
+<div id="upload-modal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-xl" onclick="document.getElementById('upload-modal').classList.add('hidden')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm p-8 bg-card border border-gray-800 rounded-[2.5rem] shadow-2xl">
+        <h3 class="text-2xl font-black text-white mb-6 uppercase tracking-tighter italic">Upload Content</h3>
+        <form id="upload-form" action="/admin/upload" method="POST" enctype="multipart/form-data" class="space-y-6">
+            <div class="border-2 border-dashed border-gray-800 rounded-3xl p-10 text-center hover:border-primary transition-all cursor-pointer relative group bg-darker/30" id="drop-zone">
+                <input type="file" name="file" id="upload-file-input" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="this.parentElement.querySelector('#fname').textContent = this.files[0].name;">
+                <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto mb-4 group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+                </div>
+                <p id="fname" class="text-xs font-black text-gray-500 uppercase tracking-widest">Select Video File</p>
+            </div>
+            
+            <div id="upload-progress-container" class="hidden space-y-3">
+                <div class="flex justify-between text-[10px] font-black text-primary uppercase tracking-[0.2em]">
+                    <span>Uploading...</span>
+                    <span id="upload-progress-percent">0%</span>
+                </div>
+                <div class="w-full bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                    <div id="upload-progress-bar" class="bg-primary h-full transition-all" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <button type="submit" id="upload-submit-btn" class="w-full py-4 bg-primary hover:bg-red-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20 transition-all">Start Injection</button>
+        </form>
+    </div>
+</div>
+
+<!-- Metadata Modal (Enhanced) -->
+<div id="metadata-modal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-xl" onclick="document.getElementById('metadata-modal').classList.add('hidden')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-lg max-h-[90vh] overflow-y-auto p-10 bg-card border border-gray-800 rounded-[2.5rem] shadow-2xl scrollbar-hide">
+        <h3 class="text-2xl font-black text-white mb-8 uppercase tracking-tighter italic">Edit Metadata</h3>
+        <form id="meta-form" method="POST" enctype="multipart/form-data" class="space-y-6">
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">Display Title</label>
+                <input type="text" name="title" id="meta-title" required class="w-full bg-darker border border-gray-800 rounded-xl px-4 py-3 text-white focus:border-primary transition-all outline-none font-bold">
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">Category</label>
+                <select name="category" id="meta-category" class="w-full bg-darker border border-gray-800 rounded-xl px-4 py-3 text-white focus:border-primary transition-all outline-none font-bold">
+                    <option value="Uncategorized">Uncategorized</option>
+                    <% ['Action', 'Comedy', 'Drama', 'Horror', 'Sci-Fi', 'Thriller', 'Animation', 'Crime', 'Documentary', 'Fantasy', 'Romance'].forEach(cat => { %>
+                        <option value="<%= cat %>"><%= cat %></option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">Poster Image Source</label>
+                <input type="text" name="poster_url" id="meta-poster" placeholder="URL or leave blank to upload..." class="w-full bg-darker border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:border-primary transition-all outline-none mb-3 font-mono">
+                <div class="relative w-full border-2 border-dashed border-gray-800 bg-darker/30 rounded-xl p-4 text-center hover:border-gray-600 transition-all cursor-pointer">
+                    <input type="file" name="poster_file" id="meta-poster-file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="this.parentElement.querySelector('span').textContent = this.files[0] ? this.files[0].name : 'Click to Upload Local Poster';">
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Click to Upload Local Poster</span>
+                </div>
+            </div>
+
+            <!-- Restricted Toggle -->
+            <div class="flex items-center gap-4 bg-primary/5 p-4 rounded-2xl border border-primary/20">
+                <input type="checkbox" name="is_adult" id="meta-is-adult" class="w-6 h-6 rounded-lg bg-darker border-gray-800 text-primary focus:ring-primary shadow-lg">
+                <div class="flex flex-col">
+                    <label for="meta-is-adult" class="text-xs font-black text-white uppercase tracking-tight cursor-pointer">🔞 Mark as Restricted</label>
+                    <p class="text-[10px] text-gray-500 font-bold tracking-tight">Only visible to administrators and authorized profiles.</p>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-4 bg-primary hover:bg-red-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20 transition-all">Update Database</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openMetadataModal(btn) {
+        const filename = decodeURIComponent(btn.dataset.filename);
+        const title = decodeURIComponent(btn.dataset.title);
+        const poster = decodeURIComponent(btn.dataset.poster);
+        const category = decodeURIComponent(btn.dataset.category);
+        const isAdult = btn.dataset.isAdult === '1';
+        
+        document.getElementById('meta-form').action = '/admin/metadata/' + encodeURIComponent(filename);
+        document.getElementById('meta-title').value = title;
+        document.getElementById('meta-poster').value = poster;
+        document.getElementById('meta-is-adult').checked = isAdult;
+        
+        const catSelect = document.getElementById('meta-category');
+        for(let i=0; i<catSelect.options.length; i++) {
+            if(catSelect.options[i].value === category) {
+                catSelect.selectedIndex = i;
+                break;
+            }
+        }
+        document.getElementById('metadata-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('upload-form').onsubmit = function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const xhr = new XMLHttpRequest();
+        
+        const container = document.getElementById('upload-progress-container');
+        const bar = document.getElementById('upload-progress-bar');
+        const percentText = document.getElementById('upload-progress-percent');
+        const submitBtn = document.getElementById('upload-submit-btn');
+        
+        container.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        
+        xhr.upload.onprogress = function(event) {
+            if (event.lengthComputable) {
+                const percent = Math.round((event.loaded / event.total) * 100);
+                bar.style.width = percent + '%';
+                percentText.textContent = percent + '%';
+            }
+        };
+        
+        xhr.onload = function() {
+            if (xhr.status === 200 || xhr.status === 302) {
+                window.location.reload();
+            } else {
+                alert('Injection failed. Verify system permissions.');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        };
+        
+        xhr.open('POST', form.action, true);
+        xhr.send(formData);
+    };
+
+    // Responsive Search
+    document.getElementById('admin-file-search').addEventListener('input', function(e) {
+        const term = e.target.value.toLowerCase();
+        window.location.href = '/admin/files?q=' + encodeURIComponent(term);
+    });
+</script>
+
+<%- include('partials/footer') %>

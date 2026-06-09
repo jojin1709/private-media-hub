@@ -1,0 +1,80 @@
+<%- include('partials/header', { title: 'Restricted Content Hub', path: '/admin/restricted' }) %>
+
+<div class="flex">
+    <%- include('partials/admin_nav', { path: '/admin/restricted' }) %>
+
+    <main class="flex-1 lg:ml-64 p-4 md:p-10 pb-24 lg:pb-10 space-y-8 max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="space-y-1">
+                <h2 class="text-3xl font-black text-white tracking-tighter uppercase italic">Restricted Zone</h2>
+                <p class="text-gray-500 font-medium tracking-tight">Content requiring 18+ administrative clearance</p>
+            </div>
+            <div class="px-5 py-2.5 bg-red-600/10 border border-red-600/20 text-red-500 rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-red-600/10 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                Secure Environment
+            </div>
+        </div>
+
+        <!-- 🔞 Restricted Library -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <% if (typeof files !== 'undefined' && files.length > 0) { %>
+                <% files.forEach(function(file) { %>
+                    <div class="bg-card rounded-3xl border border-red-600/20 overflow-hidden shadow-xl group hover:border-red-600/50 transition-all flex flex-col">
+                        <div class="relative aspect-video bg-darker overflow-hidden">
+                            <% if (file.poster_url) { %>
+                                <img src="<%= file.poster_url %>" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
+                            <% } %>
+                            <div class="absolute inset-0 bg-red-600/5 backdrop-grayscale"></div>
+                            <div class="absolute top-3 left-3 flex gap-2">
+                                <span class="px-2 py-1 bg-black text-red-600 text-[8px] font-black rounded border border-red-600/50 uppercase tracking-tighter shadow-lg">RESTRICTED 18+</span>
+                            </div>
+                        </div>
+
+                        <div class="p-5 space-y-3 flex-1">
+                            <h3 class="text-sm font-black text-white truncate uppercase tracking-tight"><%= file.title %></h3>
+                            <div class="flex items-center justify-between text-[10px] font-bold text-gray-500 uppercase tracking-tighter">
+                                <span><%= file.formattedSize %></span>
+                                <span><%= file.category %></span>
+                            </div>
+
+                            <div class="pt-4 grid grid-cols-2 gap-2">
+                                <button onclick="toggleRestricted(this)" data-filename="<%= encodeURIComponent(file.filename) %>" class="py-2.5 bg-primary hover:bg-red-700 text-white rounded-xl font-black text-[10px] uppercase tracking-widest transition-all shadow-lg shadow-primary/20">
+                                    Make Public
+                                </button>
+                                <form action="/admin/delete/<%= encodeURIComponent(file.filename) %>" method="POST" onsubmit="return confirm('Immediately purge this restricted content?');">
+                                    <button type="submit" class="w-full py-2.5 bg-gray-900 hover:bg-black text-gray-400 hover:text-white rounded-xl border border-gray-800 transition-all font-black text-[10px] uppercase tracking-widest">
+                                        Purge
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="col-span-full py-24 text-center">
+                    <div class="bg-gray-900/40 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 border border-gray-800">
+                        <svg class="w-10 h-10 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    </div>
+                    <p class="text-gray-600 font-black uppercase tracking-[0.3em] text-sm">No restricted content found</p>
+                </div>
+            <% } %>
+        </div>
+    </main>
+</div>
+
+<script>
+    function toggleRestricted(btn) {
+        const filename = decodeURIComponent(btn.dataset.filename);
+        fetch('/admin/movie/toggle-restricted/' + encodeURIComponent(filename), { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                }
+            })
+            .catch(err => alert('Failed to change restriction status'));
+    }
+</script>
+
+<%- include('partials/footer') %>

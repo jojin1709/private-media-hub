@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="theme-color" content="#e50914">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <title><%= typeof title !== 'undefined' ? title + ' - Jojin Stream' : 'Jojin Stream' %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed', err));
+            });
+        }
+
+        // Capture PWA Install Prompt
+        window.deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            window.deferredPrompt = e;
+            console.log('App installable');
+            // Show install button if it exists
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#141414',
+                        darker: '#0a0a0a',
+                        card: '#1f1f1f',
+                        primary: '#e50914',
+                        accent: '#b81d24',
+                        danger: '#ef4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Modern baseline */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        /* Jojin Stream Scrollbar Override */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a2a; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e50914; 
+        }
+        /* Firefox Support */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #2a2a2a #0a0a0a;
+        }
+
+        /* Netflix-style Hidden Scrollbars for Rows */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none !important;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none !important;
+            scrollbar-width: none !important;
+        }
+
+        /* View Mode: Grid (Vertical) */
+        .view-mode-grid .row-container {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 1.5rem !important;
+            overflow-x: visible !important;
+            flex-wrap: wrap !important;
+        }
+        @media (min-width: 640px) {
+            .view-mode-grid .row-container { grid-template-columns: repeat(3, 1fr) !important; }
+        }
+        @media (min-width: 1024px) {
+            .view-mode-grid .row-container { grid-template-columns: repeat(4, 1fr) !important; }
+        }
+        @media (min-width: 1280px) {
+            .view-mode-grid .row-container { grid-template-columns: repeat(5, 1fr) !important; }
+        }
+        @media (min-width: 1536px) {
+            .view-mode-grid .row-container { grid-template-columns: repeat(6, 1fr) !important; }
+        }
+
+        /* View Mode: Rows (Horizontal) */
+        .view-mode-rows .row-container {
+            display: flex !important;
+            flex-direction: row !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch !important; /* Smooth scroll on mobile/tablets */
+            gap: 1rem !important;
+            padding-bottom: 0.5rem; /* Prevent shadow clipping */
+        }
+        .view-mode-rows .row-container::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* Strict sizing for all cards across all devices */
+        .view-mode-rows .row-container > div {
+            flex: 0 0 auto !important; 
+            width: 130px !important;
+            height: 195px !important; /* Fixed H for aspect-ratio enforcement */
+        }
+        @media (min-width: 640px) {
+            .view-mode-rows .row-container > div { width: 150px !important; height: 225px !important; }
+        }
+        @media (min-width: 768px) {
+            .view-mode-rows .row-container > div { width: 170px !important; height: 255px !important; }
+        }
+        @media (min-width: 1024px) {
+            .view-mode-rows .row-container > div { width: 200px !important; height: 300px !important; }
+        }
+
+        /* Enforce absolute uniform image dimensions to stop big/small visual bug */
+        .row-container img, .movie-card img {
+            width: 100% !important;
+            height: 100% !important;
+            aspect-ratio: 2 / 3 !important;
+            object-fit: cover !important;
+            object-position: center !important;
+        }
+
+        /* View Toggle Icon States */
+        .view-toggle-active {
+            color: #e50914 !important;
+            background-color: rgba(229, 9, 20, 0.1) !important;
+            border-color: #e50914 !important;
+        }
+    </style>
+    <script src="/js/layoutManager.js" defer></script>
+    <script src="/js/tv-remote.js" defer></script>
+</head>
+<body class="bg-dark text-white font-sans antialiased selection:bg-primary/30 flex h-screen overflow-hidden w-full relative">
+    
+    <%- include('sidebar') %>
+    
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-y-auto overflow-x-hidden w-full relative bg-dark">
+        <!-- Top Navigation (Mobile friendly sticky header) -->
+        <header class="sticky top-0 z-20 bg-dark/95 backdrop-blur-sm border-b border-gray-800/80 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-sm lg:hidden">
+            <div class="flex items-center gap-3 sm:gap-4 flex-1">
+                <button onclick="toggleSidebar()" class="p-2 -ml-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50" aria-label="Menu">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                <% if (typeof path !== 'undefined' && path !== '/') { %>
+                    <h2 class="text-base sm:text-lg lg:text-xl font-bold text-gray-100 capitalize truncate"><%= typeof title !== 'undefined' ? title : '' %></h2>
+                <% } else { %>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-red-400">JOJIN<span class="text-white"> STREAM</span></h1>
+                <% } %>
+            </div>
+            <!-- Mobile Storage Badge -->
+            <% if (typeof diskSpace !== 'undefined') { %>
+            <div class="flex items-center gap-2 bg-gray-900 border border-gray-800 rounded-full px-3 py-1.5 lg:hidden shadow-inner">
+                <svg class="w-3.5 h-3.5 text-primary opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                <div class="text-[10.5px] font-bold text-gray-300 tracking-wide"><%= diskSpace.free %></div>
+            </div>
+            <% } %>
+        </header>
+
+
+
+        <!-- Dynamic Content Flow -->
+        <div class="p-4 sm:p-6 md:p-8 lg:p-10 flex-1 w-full max-w-[2000px] mx-auto overflow-x-hidden flex flex-col pt-6 md:pt-10">

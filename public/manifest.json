@@ -1,0 +1,28 @@
+{
+  "name": "Jojin Stream",
+  "short_name": "JojinStream",
+  "description": "Premium Private Media Server by Jojin John",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#e50914",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "orientation": "any",
+  "dir": "ltr",
+  "lang": "en-US",
+  "categories": ["media", "entertainment"],
+  "shortcuts": [
+    {
+      "name": "Movies",
+      "url": "/",
+      "icons": [{ "src": "/icon.png", "sizes": "192x192" }]
+    }
+  ]
+}

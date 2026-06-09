@@ -1,0 +1,243 @@
+<!-- Desktop Sidebar -->
+<aside class="hidden lg:flex flex-col w-64 xl:w-72 bg-darker border-r border-gray-800/50 h-screen shadow-2xl z-20 shrink-0">
+    <div class="p-6 xl:p-8 border-b border-gray-800/50 shrink-0">
+        <a href="/" class="block">
+            <h1 class="text-2xl xl:text-3xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-red-500 hover:scale-[1.02] transition-transform origin-left">JOJIN<span class="text-white"> STREAM</span></h1>
+            <p class="text-[10px] xl:text-xs text-gray-500 mt-1 tracking-wider font-semibold uppercase">Jojin John Media Server</p>
+        </a>
+    </div>
+    
+    <nav class="flex-1 p-4 xl:p-6 space-y-1 xl:space-y-1.5 overflow-y-auto">
+        <% if (!path.startsWith('/admin')) { %>
+        <a href="/" class="flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl hover:bg-gray-800/80 hover:text-white transition-colors group <%= typeof path !== 'undefined' && path === '/' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-400' %>">
+            <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            Home
+        </a>
+        <a href="/firetv" class="flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl hover:bg-gray-800/80 hover:text-white transition-colors group <%= typeof path !== 'undefined' && path === '/firetv' ? 'bg-primary/10 text-primary font-bold' : 'text-gray-400' %>">
+            <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            Fire TV Setup
+        </a>
+        <a href="/files" class="flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl hover:bg-gray-800/80 hover:text-white transition-colors group <%= typeof path !== 'undefined' && path === '/files' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-400' %>">
+            <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+            Movies
+        </a>
+        <button onclick="localStorage.removeItem('jojinstream_active_user'); sessionStorage.removeItem('jojinstream_profile'); window.location.href='/';" class="w-full flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl hover:bg-gray-800/80 hover:text-white transition-colors group text-gray-400 focus:outline-none">
+            <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+            Switch Profile
+        </button>
+        <% } %>
+        
+        <% if (path.startsWith('/admin')) { %>
+        <a href="/" class="flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-bold rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white transition-all group">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z"></path></svg>
+            Back to Client View
+        </a>
+        <% } %>
+        <button id="install-app-btn" onclick="installPWA()" class="hidden w-full flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-all group focus:outline-none">
+            <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Get Android App
+        </button>
+        
+        <% if (typeof user === 'undefined' || !user) { %>
+        <a href="/login" class="flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl hover:bg-gray-800/80 hover:text-white transition-colors group <%= typeof path !== 'undefined' && path === '/login' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-400' %>">
+            <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            Admin Sign In
+        </a>
+        <% } %>
+
+        <% if (typeof user !== 'undefined' && user) { %>
+            <div class="pt-6 pb-2">
+                <p class="px-4 text-[10px] xl:text-xs font-bold tracking-widest text-gray-500 uppercase">Admin Hub</p>
+            </div>
+            <a href="/admin/dashboard" class="flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl hover:bg-gray-800/80 hover:text-white transition-colors group <%= typeof path !== 'undefined' && path === '/admin/dashboard' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-400' %>">
+                <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Traffic Tracker
+            </a>            <a href="/admin/files" class="flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl hover:bg-gray-800/80 hover:text-white transition-colors group <%= typeof path !== 'undefined' && path === '/admin/files' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-400' %>">
+                <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                Media Manager
+            </a>
+            <a href="/admin/restricted" class="flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl hover:bg-gray-800/80 hover:text-white transition-colors group <%= typeof path !== 'undefined' && path === '/admin/restricted' ? 'bg-red-800/10 text-primary font-bold' : 'text-gray-400' %>">
+                <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                Restricted Hub
+            </a>
+            <a href="/admin/adblock" class="flex items-center gap-4 px-4 py-3 text-sm xl:text-base font-medium rounded-xl hover:bg-gray-800/80 hover:text-white transition-colors group <%= typeof path !== 'undefined' && path === '/admin/adblock' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-400' %>">
+                <svg class="w-5 h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                Ad-Blocker
+            </a>
+
+            <!-- Detailed Storage Tracker (Desktop) -->
+            <% if (typeof diskSpace !== 'undefined') { %>
+            <div class="mt-6 mb-2">
+                <div class="bg-gray-900/40 border border-gray-800 rounded-xl p-4 shadow-inner">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2 text-red-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                            <span class="text-xs font-bold text-gray-300 uppercase tracking-widest">Storage</span>
+                        </div>
+                        <span class="text-xs font-bold text-white"><%= diskSpace.percent %>%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-gray-800/80 rounded-full overflow-hidden mb-2.5 shadow-inner">
+                        <div class="h-full bg-gradient-to-r from-red-600 to-red-400 transition-all duration-1000" style="width: <%= diskSpace.percent %>%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-gray-500 font-semibold tracking-wide">
+                        <span>Used Capacity</span>
+                        <span class="text-gray-300"><%= diskSpace.free %> Free</span>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+        <% } %>
+    </nav>
+    
+    <% if (typeof user !== 'undefined' && user) { %>
+    <div class="p-4 xl:p-6 border-t border-gray-800/50 shrink-0">
+        <div class="flex items-center gap-3 px-3 xl:px-4 py-3 xl:py-4 bg-card rounded-xl border border-gray-800 relative group overflow-hidden">
+            <div class="w-8 h-8 xl:w-10 xl:h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-white font-bold shadow-lg text-sm xl:text-base">
+                <%= user.username.charAt(0).toUpperCase() %>
+            </div>
+            <div class="flex-1 overflow-hidden">
+                <p class="text-sm xl:text-base font-bold text-white truncate"><%= user.username.toUpperCase() === 'JOJIN' ? '👤 Jojin John' : user.username %></p>
+                <p class="text-[10px] xl:text-xs text-gray-500 truncate">Local Server Admin</p>
+            </div>
+            <a href="/logout" class="p-2 text-gray-400 hover:text-white hover:bg-red-600/20 rounded-lg transition-colors" title="Logout">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+            </a>
+        </div>
+    </div>
+    <% } %>
+</aside>
+
+<!-- Mobile Sidebar (Overlay) -->
+<div id="mobile-sidebar" class="fixed inset-y-0 left-0 w-[280px] sm:w-[320px] bg-darker shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col lg:hidden border-r border-gray-800">
+    <div class="p-5 sm:p-6 border-b border-gray-800 flex justify-between items-center shrink-0">
+        <a href="/" class="block" onclick="toggleSidebar()">
+            <h1 class="text-2xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-red-400">JOJIN<span class="text-white"> STREAM</span></h1>
+        </a>
+        <button onclick="toggleSidebar()" class="text-gray-400 hover:text-white p-2.5 rounded-xl hover:bg-gray-800 transition-colors focus:ring-2 focus:ring-primary/50">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+    </div>
+    
+    <nav class="flex-1 p-4 sm:p-5 space-y-1.5 overflow-y-auto">
+        <% if (!path.startsWith('/admin')) { %>
+        <a href="/" class="flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl hover:bg-gray-800 hover:text-white transition-colors <%= typeof path !== 'undefined' && path === '/' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-300' %>">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            Home
+        </a>
+        <a href="/firetv" class="flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl hover:bg-gray-800 hover:text-white transition-colors <%= typeof path !== 'undefined' && path === '/firetv' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-300' %>">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            Fire TV Setup
+        </a>
+        <a href="/files" class="flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl hover:bg-gray-800 hover:text-white transition-colors <%= typeof path !== 'undefined' && path === '/files' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-300' %>">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+            Movies
+        </a>
+        <button onclick="localStorage.removeItem('jojinstream_active_user'); sessionStorage.removeItem('jojinstream_profile'); window.location.href='/';" class="w-full flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl hover:bg-gray-800 hover:text-white transition-colors text-gray-300 focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+            Switch Profile
+        </button>
+        <% } %>
+
+        <% if (path.startsWith('/admin')) { %>
+        <a href="/" class="flex items-center gap-4 px-4 py-3.5 text-base font-bold rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z"></path></svg>
+            Back to Client View
+        </a>
+        <% } %>
+        <button id="install-app-btn-mobile" onclick="installPWA()" class="hidden w-full flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl bg-primary/20 text-white border border-primary/30 hover:bg-primary/30 transition-all focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Get Android App
+        </button>
+        
+        <% if (typeof user === 'undefined' || !user) { %>
+        <a href="/login" class="flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl hover:bg-gray-800 hover:text-white transition-colors <%= typeof path !== 'undefined' && path === '/login' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-300' %>">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            Admin Sign In
+        </a>
+        <% } %>
+
+        <% if (typeof user !== 'undefined' && user) { %>
+            <div class="pt-6 pb-2">
+                <p class="px-4 text-xs font-bold tracking-widest text-gray-500 uppercase">Admin Hub</p>
+            </div>
+            <a href="/admin/dashboard" class="flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl hover:bg-gray-800 hover:text-white transition-colors <%= typeof path !== 'undefined' && path === '/admin/dashboard' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-300' %>">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Traffic Tracker
+            </a>            <a href="/admin/files" class="flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl hover:bg-gray-800 hover:text-white transition-colors <%= typeof path !== 'undefined' && path === '/admin/files' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-300' %>">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                Media Manager
+            </a>
+            <a href="/admin/restricted" class="flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl hover:bg-gray-800 hover:text-white transition-colors <%= typeof path !== 'undefined' && path === '/admin/restricted' ? 'bg-red-800/10 text-primary font-bold' : 'text-gray-300' %>">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                Restricted Hub
+            </a>
+            <a href="/admin/adblock" class="flex items-center gap-4 px-4 py-3.5 sm:py-4 text-base font-medium rounded-xl hover:bg-gray-800 hover:text-white transition-colors <%= typeof path !== 'undefined' && path === '/admin/adblock' ? 'bg-red-600/10 text-primary font-bold' : 'text-gray-300' %>">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                Ad-Blocker
+            </a>
+
+            <!-- Detailed Storage Tracker (Mobile) -->
+            <% if (typeof diskSpace !== 'undefined') { %>
+            <div class="mt-6 mb-2">
+                <div class="bg-gray-900/40 border border-gray-800 rounded-xl p-4 shadow-inner">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2 text-red-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                            <span class="text-xs font-bold text-gray-300 uppercase tracking-widest">Storage</span>
+                        </div>
+                        <span class="text-xs font-bold text-white"><%= diskSpace.percent %>%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-gray-800/80 rounded-full overflow-hidden mb-2.5 shadow-inner">
+                        <div class="h-full bg-gradient-to-r from-red-600 to-red-400 transition-all duration-1000" style="width: <%= diskSpace.percent %>%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-gray-500 font-semibold tracking-wide">
+                        <span>Used Capacity</span>
+                        <span class="text-gray-300"><%= diskSpace.free %> Free</span>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+        <% } %>
+    </nav>
+    
+    <% if (typeof user !== 'undefined' && user) { %>
+    <div class="p-5 sm:p-6 border-t border-gray-800 shrink-0">
+        <a href="/logout" class="flex items-center justify-center gap-2 px-4 py-3.5 sm:py-4 text-base font-bold rounded-xl bg-gray-800 hover:bg-red-600 hover:text-white text-white transition-colors w-full border border-gray-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+            Logout <%= user.username.toUpperCase() === 'JOJIN' ? 'Jojin' : user.username %>
+        </a>
+    </div>
+    <% } %>
+</div>
+<!-- Overlay background for mobile -->
+<div id="mobile-overlay" class="fixed inset-0 bg-black/70 z-40 hidden backdrop-blur-[2px] transition-opacity" onclick="toggleSidebar()"></div>
+
+<script>
+    window.installPWA = async function() {
+        if (window.deferredPrompt) {
+            window.deferredPrompt.prompt();
+            const { outcome } = await window.deferredPrompt.userChoice;
+            console.log(`User response to the install prompt: ${outcome}`);
+            window.deferredPrompt = null;
+            document.querySelectorAll('#install-app-btn, #install-app-btn-mobile').forEach(btn => btn.classList.add('hidden'));
+        } else {
+            alert('To install the app, open your browser menu and select "Add to Home Screen" or "Install App".');
+        }
+    }
+
+    window.toggleSidebar = function() {
+        const sidebar = document.getElementById('mobile-sidebar');
+        const overlay = document.getElementById('mobile-overlay');
+        if (sidebar && overlay) {
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        }
+    }
+</script>

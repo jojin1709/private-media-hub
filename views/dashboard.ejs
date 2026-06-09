@@ -1,0 +1,163 @@
+<%- include('partials/header', { title: 'Bug Bounty Dashboard', path: '/dashboard' }) %>
+
+<div class="space-y-6">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center bg-card p-4 rounded-xl border border-gray-800 shadow-lg gap-4">
+        <div>
+            <h2 class="text-xl font-bold text-white">Vulnerability Notes</h2>
+            <p class="text-sm text-gray-500 mt-1">Manage your findings and payloads.</p>
+        </div>
+        <button onclick="openModal('add-modal')" class="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-blue-600 text-white rounded-lg font-medium text-sm transition-colors shadow-lg shadow-primary/20 whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            Add Note
+        </button>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="p-4 bg-danger/10 border border-danger/20 rounded-xl text-danger text-sm">
+            <%= error %>
+        </div>
+    <% } %>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <% if (typeof notes !== 'undefined' && notes.length > 0) { %>
+            <% notes.forEach(function(note) { %>
+                <div class="bg-card border border-gray-800 rounded-2xl overflow-hidden hover:border-gray-700 transition-colors shadow-lg group flex flex-col">
+                    <div class="px-6 py-4 border-b border-gray-800 flex justify-between items-start bg-gray-900/30">
+                        <div class="min-w-0 pr-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-900/30 text-red-400 border border-red-800/50 mb-2">
+                                <%= note.vuln_type %>
+                            </span>
+                            <h3 class="text-lg font-bold text-white truncate" title="<%= note.target %>"><%= note.target %></h3>
+                        </div>
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="openEditModal(this)" data-note="<%= encodeURIComponent(JSON.stringify(note)) %>" class="p-2 text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </button>
+                            <form action="/dashboard/delete/<%= note.id %>" method="POST" class="inline" onsubmit="return confirm('Delete this finding?');">
+                                <button type="submit" class="p-2 text-gray-400 hover:text-danger bg-gray-800 hover:bg-red-900/20 rounded-lg transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4 flex-1">
+                        <div>
+                            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Payload</h4>
+                            <div class="bg-darker p-3 rounded-lg border border-gray-800 font-mono text-sm text-primary overflow-x-auto">
+                                <code><%= note.payload || 'No payload' %></code>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Notes</h4>
+                            <p class="text-gray-300 text-sm whitespace-pre-wrap"><%= note.notes %></p>
+                        </div>
+                    </div>
+                    <div class="px-6 py-3 bg-gray-900/50 border-t border-gray-800 text-xs text-gray-500 mt-auto">
+                        Added: <%= new Date(note.created_at).toLocaleString() %>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="col-span-full py-16 text-center text-gray-500 bg-card rounded-2xl border border-gray-800 border-dashed">
+                <svg class="w-16 h-16 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                <p class="text-lg font-medium text-white mb-1">No findings yet</p>
+                <p>Track your bug bounty targets and payloads here.</p>
+                <button onclick="openModal('add-modal')" class="mt-4 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors text-sm">Add First Note</button>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Modals -->
+<div id="add-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeModal('add-modal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-card border border-gray-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+        <div class="p-6 border-b border-gray-800 flex justify-between items-center shrink-0">
+            <h3 class="text-xl font-bold text-white">Add Finding</h3>
+            <button onclick="closeModal('add-modal')" class="text-gray-400 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto w-full">
+            <form action="/dashboard/add" method="POST" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-gray-400 uppercase">Target (URL/IP)</label>
+                        <input type="text" name="target" required class="w-full bg-darker border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-gray-400 uppercase">Vuln Type</label>
+                        <input type="text" name="vuln_type" required placeholder="e.g. XSS, SQLi" class="w-full bg-darker border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary text-sm">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-gray-400 uppercase">Payload</label>
+                    <input type="text" name="payload" class="w-full bg-darker border border-gray-700 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-primary text-sm">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-gray-400 uppercase">Notes</label>
+                    <textarea name="notes" rows="4" class="w-full bg-darker border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary text-sm resize-none"></textarea>
+                </div>
+                <div class="pt-4 flex justify-end gap-3 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('add-modal')" class="px-4 py-2 bg-gray-800 text-white rounded-lg text-sm">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-primary hover:bg-blue-600 text-white rounded-lg text-sm shadow-lg shadow-primary/20">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="edit-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeModal('edit-modal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-card border border-gray-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+        <div class="p-6 border-b border-gray-800 flex justify-between items-center shrink-0">
+            <h3 class="text-xl font-bold text-white">Edit Finding</h3>
+            <button onclick="closeModal('edit-modal')" class="text-gray-400 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto w-full">
+            <form id="edit-form" method="POST" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-gray-400 uppercase">Target</label>
+                        <input type="text" id="edit-target" name="target" required class="w-full bg-darker border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-gray-400 uppercase">Vuln Type</label>
+                        <input type="text" id="edit-vuln_type" name="vuln_type" required class="w-full bg-darker border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary text-sm">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-gray-400 uppercase">Payload</label>
+                    <input type="text" id="edit-payload" name="payload" class="w-full bg-darker border border-gray-700 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-primary text-sm">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-gray-400 uppercase">Notes</label>
+                    <textarea id="edit-notes" name="notes" rows="4" class="w-full bg-darker border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary text-sm resize-none"></textarea>
+                </div>
+                <div class="pt-4 flex justify-end gap-3 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('edit-modal')" class="px-4 py-2 bg-gray-800 text-white rounded-lg text-sm">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-primary hover:bg-blue-600 text-white rounded-lg text-sm shadow-lg shadow-primary/20">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    
+    function openEditModal(button) {
+        const note = JSON.parse(decodeURIComponent(button.getAttribute('data-note')));
+        document.getElementById('edit-target').value = note.target || '';
+        document.getElementById('edit-vuln_type').value = note.vuln_type || '';
+        document.getElementById('edit-payload').value = note.payload || '';
+        document.getElementById('edit-notes').value = note.notes || '';
+        document.getElementById('edit-form').action = '/dashboard/edit/' + note.id;
+        openModal('edit-modal');
+    }
+</script>
+
+<%- include('partials/footer') %>
